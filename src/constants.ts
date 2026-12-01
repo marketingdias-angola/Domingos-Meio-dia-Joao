@@ -1,0 +1,158 @@
+import type { Business, Product } from './types';
+
+export const BRAND_COLORS = {
+  primary: '#0A2540',
+  accent: '#FF6B00',
+  background: '#FFFFFF',
+  surface: '#F8FAFC',
+} as const;
+
+export const SEED_BUSINESSES: Business[] = [
+  {
+    id: 'seed_biz_sabores_luanda',
+    businessName: 'Sabores de Luanda',
+    category: 'Comida',
+    whatsapp: '923456789',
+    location: 'Luanda',
+    description:
+      'Cozinha tradicional angolana preparada diariamente com ingredientes frescos: Mufete de cacusso, Funge de carne seca e sumos naturais de múcua.',
+    photo: '/src/assets/images/product_mufete_luanda_1796101039158.jpg',
+    ownerId: 'seed_owner_1',
+    isSeed: true,
+  },
+  {
+    id: 'seed_biz_tech_viana',
+    businessName: 'Tech Viana Store',
+    category: 'Eletrónica',
+    whatsapp: '931223344',
+    location: 'Viana',
+    description:
+      'Telemóveis selados, auscultadores Bluetooth e acessórios originais com garantia e entrega rápida em Viana e centro de Luanda.',
+    photo: '/src/assets/images/product_smartphone_viana_1796101040043.jpg',
+    ownerId: 'seed_owner_2',
+    isSeed: true,
+  },
+  {
+    id: 'seed_biz_moda_talatona',
+    businessName: 'Moda Talatona',
+    category: 'Roupas',
+    whatsapp: '944556677',
+    location: 'Talatona',
+    description:
+      'Calçado desportivo, vestuário casual e peças selecionadas com entrega no próprio dia em Talatona e Belas.',
+    photo: '/src/assets/images/product_sneakers_talatona_1796101040222.jpg',
+    ownerId: 'seed_owner_3',
+    isSeed: true,
+  },
+  {
+    id: 'seed_biz_beleza_cazenga',
+    businessName: 'Beleza Cazenga',
+    category: 'Beleza',
+    whatsapp: '912998877',
+    location: 'Cazenga',
+    description:
+      'Cosméticos naturais, óleos capilares de rícino, manteiga de karité e cuidados diários para cabelo e pele.',
+    photo: '/src/assets/images/product_skincare_cazenga_1796101040704.jpg',
+    ownerId: 'seed_owner_4',
+    isSeed: true,
+  },
+];
+
+export const SEED_PRODUCTS: Product[] = [
+  {
+    id: 'seed_prod_mufete',
+    productName: 'Mufete Completo de Tilápia Grelhada',
+    price: 8500,
+    photo: '/src/assets/images/product_mufete_luanda_1796101039158.jpg',
+    category: 'Comida',
+    description:
+      'Peixe grelhado na brasa acompanhado de feijão de óleo de palma, banana-pão frita, mandioca cozida e batata-doce. Dose generosa servida quente.',
+    stock: 18,
+    businessName: 'Sabores de Luanda',
+    businessId: 'seed_biz_sabores_luanda',
+    location: 'Luanda',
+    whatsapp: '923456789',
+    ownerId: 'seed_owner_1',
+    isSeed: true,
+  },
+  {
+    id: 'seed_prod_smartphone',
+    productName: 'Smartphone Pro 256GB Dual SIM Selado',
+    price: 345000,
+    photo: '/src/assets/images/product_smartphone_viana_1796101040043.jpg',
+    category: 'Eletrónica',
+    description:
+      'Aparelho novo em caixa lacrada, 256GB de armazenamento, câmara tripla de alta definição e carregamento rápido. Garantia de 6 meses.',
+    stock: 7,
+    businessName: 'Tech Viana Store',
+    businessId: 'seed_biz_tech_viana',
+    location: 'Viana',
+    whatsapp: '931223344',
+    ownerId: 'seed_owner_2',
+    isSeed: true,
+  },
+  {
+    id: 'seed_prod_tenis',
+    productName: 'Ténis Desportivo Runner Branco e Laranja',
+    price: 32000,
+    photo: '/src/assets/images/product_sneakers_talatona_1796101040222.jpg',
+    category: 'Roupas',
+    description:
+      'Ténis leves e respiráveis ideais para corrida e uso diário. Tamanhos disponíveis do 38 ao 44 com entrega em Talatona e Luanda.',
+    stock: 14,
+    businessName: 'Moda Talatona',
+    businessId: 'seed_biz_moda_talatona',
+    location: 'Talatona',
+    whatsapp: '944556677',
+    ownerId: 'seed_owner_3',
+    isSeed: true,
+  },
+  {
+    id: 'seed_prod_kit_beleza',
+    productName: 'Kit Capilar Óleo de Rícino e Karité Natural',
+    price: 14500,
+    photo: '/src/assets/images/product_skincare_cazenga_1796101040704.jpg',
+    category: 'Beleza',
+    description:
+      'Conjunto completo com óleo de rícino prensado a frio, creme nutritivo de manteiga de karité e pente de madeira natural.',
+    stock: 22,
+    businessName: 'Beleza Cazenga',
+    businessId: 'seed_biz_beleza_cazenga',
+    location: 'Cazenga',
+    whatsapp: '912998877',
+    ownerId: 'seed_owner_4',
+    isSeed: true,
+  },
+  {
+    id: 'seed_prod_earbuds',
+    productName: 'Auriculares Bluetooth Sem Fios Pro',
+    price: 19500,
+    photo: '/src/assets/images/product_earbuds_luanda_1796101041595.jpg',
+    category: 'Eletrónica',
+    description:
+      'Cancelamento ativo de ruído, caixa com indicador LED de bateria e até 24 horas de autonomia total.',
+    stock: 16,
+    businessName: 'Tech Viana Store',
+    businessId: 'seed_biz_tech_viana',
+    location: 'Viana',
+    whatsapp: '931223344',
+    ownerId: 'seed_owner_2',
+    isSeed: true,
+  },
+  {
+    id: 'seed_prod_mucua',
+    productName: 'Sumo Natural de Múcua e Gengibre (Garrafa)',
+    price: 2500,
+    photo: '/src/assets/images/product_mucua_juice_1796101041601.jpg',
+    category: 'Bebidas',
+    description:
+      'Bebida artesanal 100% natural feita com fruto de embondeiro (múcua) e gengibre fresco, servida bem gelada.',
+    stock: 35,
+    businessName: 'Sabores de Luanda',
+    businessId: 'seed_biz_sabores_luanda',
+    location: 'Luanda',
+    whatsapp: '923456789',
+    ownerId: 'seed_owner_1',
+    isSeed: true,
+  },
+];

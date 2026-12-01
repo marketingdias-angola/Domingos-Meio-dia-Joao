@@ -1,0 +1,6 @@
+{
+  "name": "Marketing Dias",
+  "description": "Marketplace angolano para descobrir negócios locais e produtos em Kwanzas, com pesquisa rápida, contacto direto por WhatsApp e cache offline.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

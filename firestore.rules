@@ -1,0 +1,136 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net: Default-deny catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Reusable hardened primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidCategory(cat) {
+      return cat in ['Comida', 'Roupas', 'Eletrónica', 'Beleza', 'Casa', 'Serviços', 'Bebidas', 'Outros'];
+    }
+
+    function isValidLocation(loc) {
+      return loc in ['Luanda', 'Viana', 'Cazenga', 'Cacuaco', 'Talatona', 'Belas'];
+    }
+
+    function isValidUser(data, userId) {
+      return data.email is string && data.email.size() >= 3 && data.email.size() <= 160 &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 100 &&
+        data.ownerId is string && data.ownerId == userId && data.ownerId == request.auth.uid &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidBusiness(data) {
+      return data.businessName is string && data.businessName.size() >= 2 && data.businessName.size() <= 100 &&
+        data.category is string && isValidCategory(data.category) &&
+        data.whatsapp is string && data.whatsapp.size() >= 7 && data.whatsapp.size() <= 24 &&
+        data.location is string && isValidLocation(data.location) &&
+        data.description is string && data.description.size() <= 800 &&
+        data.photo is string && data.photo.size() <= 700000 &&
+        data.ownerId is string && isValidId(data.ownerId) && data.ownerId == request.auth.uid &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidProduct(data) {
+      return data.productName is string && data.productName.size() >= 2 && data.productName.size() <= 120 &&
+        (data.price is int || data.price is float) && data.price > 0 && data.price <= 1000000000 &&
+        data.photo is string && data.photo.size() <= 700000 &&
+        data.category is string && isValidCategory(data.category) &&
+        data.description is string && data.description.size() <= 1200 &&
+        (data.stock is int || data.stock is float) && data.stock >= 0 && data.stock <= 1000000 &&
+        data.businessName is string && data.businessName.size() >= 2 && data.businessName.size() <= 100 &&
+        data.businessId is string && isValidId(data.businessId) &&
+        data.location is string && isValidLocation(data.location) &&
+        data.whatsapp is string && data.whatsapp.size() >= 7 && data.whatsapp.size() <= 24 &&
+        data.ownerId is string && isValidId(data.ownerId) && data.ownerId == request.auth.uid &&
+        data.createdAt is timestamp;
+    }
+
+    // Users collection: strict PII isolation (owner-only get/create/update)
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow create: if isValidId(userId) && isOwner(userId) &&
+        incoming().keys().hasAll(['email', 'name', 'ownerId', 'createdAt']) &&
+        incoming().keys().hasOnly(['email', 'name', 'ownerId', 'createdAt']) &&
+        isValidUser(incoming(), userId) &&
+        incoming().createdAt == request.time;
+      allow update: if isValidId(userId) && isOwner(userId) &&
+        isValidUser(incoming(), userId) &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['name', 'email']);
+      allow delete: if false;
+    }
+
+    // Businesses collection: public read for visitors, owner-only write
+    match /businesses/{businessId} {
+      allow get: if isValidId(businessId);
+      allow list: if true;
+      allow create: if isSignedIn() && isValidId(businessId) &&
+        incoming().keys().hasAll(['businessName', 'category', 'whatsapp', 'location', 'description', 'photo', 'ownerId', 'createdAt']) &&
+        incoming().keys().hasOnly(['businessName', 'category', 'whatsapp', 'location', 'description', 'photo', 'ownerId', 'createdAt']) &&
+        isValidBusiness(incoming()) &&
+        incoming().createdAt == request.time;
+      allow update: if isSignedIn() && isValidId(businessId) &&
+        isValidBusiness(incoming()) &&
+        existing().ownerId == request.auth.uid &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt is timestamp &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['businessName', 'category', 'whatsapp', 'location', 'description', 'photo', 'updatedAt']);
+      allow delete: if isSignedIn() && isValidId(businessId) && existing().ownerId == request.auth.uid;
+    }
+
+    // Products collection: public read for visitors, Master-Gated owner write
+    match /products/{productId} {
+      allow get: if isValidId(productId);
+      allow list: if true;
+      allow create: if isSignedIn() && isValidId(productId) &&
+        incoming().keys().hasAll(['productName', 'price', 'photo', 'category', 'description', 'stock', 'businessName', 'businessId', 'location', 'whatsapp', 'ownerId', 'createdAt']) &&
+        incoming().keys().hasOnly(['productName', 'price', 'photo', 'category', 'description', 'stock', 'businessName', 'businessId', 'location', 'whatsapp', 'ownerId', 'createdAt']) &&
+        isValidProduct(incoming()) &&
+        incoming().createdAt == request.time &&
+        exists(/databases/$(database)/documents/businesses/$(incoming().businessId)) &&
+        get(/databases/$(database)/documents/businesses/$(incoming().businessId)).data.ownerId == request.auth.uid;
+      allow update: if isSignedIn() && isValidId(productId) &&
+        isValidProduct(incoming()) &&
+        existing().ownerId == request.auth.uid &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().businessId == existing().businessId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt is timestamp &&
+        incoming().updatedAt == request.time &&
+        (
+          incoming().diff(existing()).affectedKeys().hasOnly(['productName', 'price', 'photo', 'category', 'description', 'stock', 'updatedAt']) ||
+          incoming().diff(existing()).affectedKeys().hasOnly(['businessName', 'location', 'whatsapp', 'updatedAt'])
+        ) &&
+        get(/databases/$(database)/documents/businesses/$(existing().businessId)).data.ownerId == request.auth.uid;
+      allow delete: if isSignedIn() && isValidId(productId) &&
+        existing().ownerId == request.auth.uid &&
+        get(/databases/$(database)/documents/businesses/$(existing().businessId)).data.ownerId == request.auth.uid;
+    }
+  }
+}

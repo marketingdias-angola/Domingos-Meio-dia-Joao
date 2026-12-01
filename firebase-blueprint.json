@@ -1,0 +1,172 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "Authenticated business owner profile stored privately under users/{userId}.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 160
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["email", "name", "ownerId", "createdAt"]
+    },
+    "Business": {
+      "title": "Business",
+      "description": "Public Angolan merchant storefront published by an authenticated business owner.",
+      "type": "object",
+      "properties": {
+        "businessName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "category": {
+          "type": "string",
+          "enum": ["Comida", "Roupas", "Eletrónica", "Beleza", "Casa", "Serviços", "Bebidas", "Outros"]
+        },
+        "whatsapp": {
+          "type": "string",
+          "minLength": 7,
+          "maxLength": 24
+        },
+        "location": {
+          "type": "string",
+          "enum": ["Luanda", "Viana", "Cazenga", "Cacuaco", "Talatona", "Belas"]
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 800
+        },
+        "photo": {
+          "type": "string",
+          "maxLength": 700000
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["businessName", "category", "whatsapp", "location", "description", "photo", "ownerId", "createdAt"]
+    },
+    "Product": {
+      "title": "Product",
+      "description": "Public marketplace product listing priced in Angolan Kwanzas (Kz) linked to a parent Business.",
+      "type": "object",
+      "properties": {
+        "productName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "price": {
+          "type": "number"
+        },
+        "photo": {
+          "type": "string",
+          "maxLength": 700000
+        },
+        "category": {
+          "type": "string",
+          "enum": ["Comida", "Roupas", "Eletrónica", "Beleza", "Casa", "Serviços", "Bebidas", "Outros"]
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 1200
+        },
+        "stock": {
+          "type": "number"
+        },
+        "businessName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "businessId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "location": {
+          "type": "string",
+          "enum": ["Luanda", "Viana", "Cazenga", "Cacuaco", "Talatona", "Belas"]
+        },
+        "whatsapp": {
+          "type": "string",
+          "minLength": 7,
+          "maxLength": 24
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "productName",
+        "price",
+        "photo",
+        "category",
+        "description",
+        "stock",
+        "businessName",
+        "businessId",
+        "location",
+        "whatsapp",
+        "ownerId",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/User" },
+      "description": "Private owner user profiles; readable and writable only by the matching authenticated user."
+    },
+    "/businesses/{businessId}": {
+      "schema": { "$ref": "#/entities/Business" },
+      "description": "Public business storefronts; anyone can read, authenticated owners can create/update/delete their own business."
+    },
+    "/products/{productId}": {
+      "schema": { "$ref": "#/entities/Product" },
+      "description": "Public marketplace products; anyone can read, authenticated owners of the parent business can create/update/delete."
+    }
+  }
+}
